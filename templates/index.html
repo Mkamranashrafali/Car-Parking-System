@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Parking Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f6fa;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+            padding: 20px 0;
+            z-index: 100;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            font-size: 12px;
+            color: #bdc3c7;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 10px;
+        }
+
+        .nav-item {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: #ecf0f1;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background-color: rgba(52, 152, 219, 0.2);
+            color: #3498db;
+            transform: translateX(5px);
+        }
+
+        .nav-link i {
+            margin-right: 12px;
+            font-size: 18px;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            margin-left: 250px;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        /* Top Bar */
+        .topbar {
+            background: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: #27ae60;
+            border-radius: 25px;
+            padding: 10px 20px;
+            width: 400px;
+            max-width: 100%;
+        }
+
+        .search-box input {
+            border: none;
+            background: transparent;
+            outline: none;
+            color: white;
+            width: 100%;
+            font-size: 14px;
+        }
+
+        .search-box input::placeholder {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .search-box i {
+            color: white;
+            margin-right: 10px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .profile-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .profile-icon:hover {
+            transform: scale(1.1);
+        }
+
+        /* Content Container */
+        .content-container {
+            padding: 30px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .page-subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .stat-title {
+            font-size: 13px;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #95a5a6;
+        }
+
+        /* Parking Slots Grid */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 1px solid #dfe6e9;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .parking-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .parking-slot {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .parking-slot:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .parking-slot.occupied {
+            border-left: 4px solid #e74c3c;
+        }
+
+        .parking-slot.available {
+            border-left: 4px solid #27ae60;
+        }
+
+        .slot-status {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        .slot-status.occupied {
+            background-color: #e74c3c;
+            box-shadow: 0 0 10px rgba(231, 76, 60, 0.5);
+        }
+
+        .slot-status.available {
+            background-color: #27ae60;
+            box-shadow: 0 0 10px rgba(39, 174, 96, 0.5);
+        }
+
+        .slot-number {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .slot-label {
+            font-size: 11px;
+            color: #95a5a6;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .slot-info {
+            margin-top: 10px;
+            font-size: 11px;
+            color: #7f8c8d;
+            line-height: 1.4;
+        }
+
+        /* Forms and Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #95a5a6;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: #e74c3c;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #dfe6e9;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        /* Vehicle List */
+        .vehicle-list {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .vehicle-item {
+            padding: 15px;
+            border-bottom: 1px solid #ecf0f1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s ease;
+        }
+
+        .vehicle-item:hover {
+            background: #f8f9fa;
+        }
+
+        .vehicle-item:last-child {
+            border-bottom: none;
+        }
+
+        .vehicle-details h4 {
+            color: #2c3e50;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .vehicle-details p {
+            color: #7f8c8d;
+            font-size: 13px;
+            margin: 2px 0;
+        }
+
+        .vehicle-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+
+        /* Alert Messages */
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left: 4px solid #17a2b8;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .search-box {
+                width: 200px;
+            }
+
+            .parking-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+                gap: 10px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                padding: 15px;
+            }
+
+            .content-container {
+                padding: 15px;
+            }
+        }
+
+        /* Hidden class for page sections */
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        /* Add icon styles */
+        .icon-🏠::before { content: '🏠 '; }
+        .icon-🅿️::before { content: '🅿️ '; }
+        .icon-➕::before { content: '➕ '; }
+        .icon-🏢::before { content: '🏢 '; }
+        .icon-🚗::before { content: '🚗 '; }
+        .icon-🔍::before { content: '🔍 '; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>🚗 Parking System</h2>
+            <p>Management Portal</p>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a class="nav-link active icon-🏠" data-page="dashboard">Dashboard</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link icon-🅿️" data-page="parking-slots">Parking Slots</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link icon-➕" data-page="add-customer">Add Customer</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link icon-🏢" data-page="company">Company</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link icon-🚗" data-page="manage-vehicles">Manage Vehicles</a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <div class="topbar">
+            <div class="search-box">
+                <i class="icon-🔍"></i>
+                <input type="text" id="searchInput" placeholder="Search for vehicles & reports...">
+            </div>
+            <div class="user-profile">
+                <div class="profile-icon">A</div>
+            </div>
+        </div>
+
+        <!-- Content Container -->
+        <div class="content-container">
+            <!-- Alert Messages -->
+            <div id="alertContainer"></div>
+
+            <!-- Dashboard Page -->
+            <div class="page-section active" id="dashboard">
+                <h1 class="page-title">Dashboard</h1>
+                <p class="page-subtitle">Overview of parking system statistics</p>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">Total Slots</span>
+                            <div class="stat-icon" style="background: #e3f2fd; color: #2196f3;">🅿️</div>
+                        </div>
+                        <div class="stat-value" id="totalSlots">50</div>
+                        <div class="stat-label">Parking Capacity</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">Occupied</span>
+                            <div class="stat-icon" style="background: #ffebee; color: #f44336;">🚗</div>
+                        </div>
+                        <div class="stat-value" id="occupiedSlots">0</div>
+                        <div class="stat-label">Currently Parked</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">Available</span>
+                            <div class="stat-icon" style="background: #e8f5e9; color: #4caf50;">✓</div>
+                        </div>
+                        <div class="stat-value" id="availableSlots">50</div>
+                        <div class="stat-label">Free Spaces</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">Revenue</span>
+                            <div class="stat-icon" style="background: #fff3e0; color: #ff9800;">₹</div>
+                        </div>
+                        <div class="stat-value" id="totalRevenue">0</div>
+                        <div class="stat-label">Total Earnings</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Parking Slots Page -->
+            <div class="page-section" id="parking-slots">
+                <div class="section-header">
+                    <h1 class="page-title">Parking Slot Information</h1>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="available">Available</button>
+                        <button class="filter-btn" data-filter="occupied">Occupied</button>
+                    </div>
+                </div>
+                <p class="page-subtitle">Real-time parking slot status</p>
+
+                <div class="loading" id="slotsLoading">
+                    <div class="spinner"></div>
+                    <p>Loading slots...</p>
+                </div>
+
+                <div class="parking-grid" id="parkingGrid"></div>
+            </div>
+
+            <!-- Add Customer Page -->
+            <div class="page-section" id="add-customer">
+                <h1 class="page-title">Park New Vehicle</h1>
+                <p class="page-subtitle">Add a new customer to the parking system</p>
+
+                <div class="vehicle-list" style="max-width: 600px;">
+                    <form id="addVehicleForm">
+                        <div class="form-group">
+                            <label class="form-label">Vehicle Registration Number</label>
+                            <input type="text" class="form-input" id="vehiclePlate" placeholder="e.g., ABC-1234" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Owner Name</label>
+                            <input type="text" class="form-input" id="ownerName" placeholder="Enter owner's name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-input" id="ownerPhone" placeholder="Enter phone number" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-success btn-block">Park Vehicle</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Company Page -->
+            <div class="page-section" id="company">
+                <h1 class="page-title">Company Information</h1>
+                <p class="page-subtitle">Parking system settings and information</p>
+
+                <div class="vehicle-list" style="max-width: 600px;">
+                    <div class="vehicle-item">
+                        <div class="vehicle-details">
+                            <h4>Company Name</h4>
+                            <p>Smart Parking Solutions</p>
+                        </div>
+                    </div>
+                    <div class="vehicle-item">
+                        <div class="vehicle-details">
+                            <h4>Hourly Rate</h4>
+                            <p>₹50 per hour</p>
+                        </div>
+                    </div>
+                    <div class="vehicle-item">
+                        <div class="vehicle-details">
+                            <h4>Minimum Charge</h4>
+                            <p>₹50</p>
+                        </div>
+                    </div>
+                    <div class="vehicle-item">
+                        <div class="vehicle-details">
+                            <h4>Total Capacity</h4>
+                            <p id="companyCapacity">50 slots</p>
+                        </div>
+                    </div>
+                    <div class="vehicle-item">
+                        <div class="vehicle-details">
+                            <h4>System Version</h4>
+                            <p>v1.0.0 - AVL Tree Implementation</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manage Vehicles Page -->
+            <div class="page-section" id="manage-vehicles">
+                <h1 class="page-title">Manage Vehicles</h1>
+                <p class="page-subtitle">View and manage all parked vehicles</p>
+
+                <div class="loading" id="vehiclesLoading">
+                    <div class="spinner"></div>
+                    <p>Loading vehicles...</p>
+                </div>
+
+                <div class="vehicle-list" id="vehicleList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vehicle Details Modal -->
+    <div class="modal" id="vehicleModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Vehicle Details</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="vehicleModalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL
+        const API_URL = 'http://localhost:5000/api';
+
+        // Navigation
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function() {
+                const page = this.getAttribute('data-page');
+                
+                // Update active nav
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show page
+                document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+                document.getElementById(page).classList.add('active');
+                
+                // Load page data
+                if (page === 'dashboard') loadDashboard();
+                if (page === 'parking-slots') loadParkingSlots();
+                if (page === 'manage-vehicles') loadVehicles();
+            });
+        });
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase();
+            if (query.length > 2) {
+                searchVehicle(query);
+            }
+        });
+
+        // Show Alert
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type} show`;
+            alert.textContent = message;
+            alertContainer.innerHTML = '';
+            alertContainer.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.classList.remove('show');
+                setTimeout(() => alert.remove(), 300);
+            }, 5000);
+        }
+
+        // Load Dashboard
+        async function loadDashboard() {
+            try {
+                const response = await fetch(`${API_URL}/dashboard`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    const data = result.data;
+                    document.getElementById('totalSlots').textContent = data.total_slots;
+                    document.getElementById('occupiedSlots').textContent = data.occupied_slots;
+                    document.getElementById('availableSlots').textContent = data.available_slots;
+                    document.getElementById('totalRevenue').textContent = '₹' + data.total_revenue;
+                    document.getElementById('companyCapacity').textContent = data.total_slots + ' slots';
+                }
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+            }
+        }
+
+        // Load Parking Slots
+        async function loadParkingSlots() {
+            const grid = document.getElementById('parkingGrid');
+            const loading = document.getElementById('slotsLoading');
+            
+            loading.classList.add('show');
+            grid.innerHTML = '';
+            
+            try {
+                const response = await fetch(`${API_URL}/parking-slots`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    result.data.forEach(slot => {
+                        const slotCard = createSlotCard(slot);
+                        grid.appendChild(slotCard);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading slots:', error);
+                showAlert('Failed to load parking slots', 'error');
+            } finally {
+                loading.classList.remove('show');
+            }
+        }
+
+        // Create Slot Card
+        function createSlotCard(slot) {
+            const div = document.createElement('div');
+            div.className = `parking-slot ${slot.is_occupied ? 'occupied' : 'available'}`;
+            div.setAttribute('data-status', slot.is_occupied ? 'occupied' : 'available');
+            
+            div.innerHTML = `
+                <div class="slot-status ${slot.is_occupied ? 'occupied' : 'available'}"></div>
+                <div class="slot-number">${slot.slot_id}</div>
+                <div class="slot-label">${slot.is_occupied ? 'Occupied' : 'Available'}</div>
+                ${slot.vehicle_info ? `
+                    <div class="slot-info">
+                        ${slot.vehicle_info.plate}<br>
+                        ${slot.vehicle_info.owner}
+                    </div>
+                ` : ''}
+            `;
+            
+            if (slot.vehicle_info) {
+                div.style.cursor = 'pointer';
+                div.addEventListener('click', () => showVehicleDetails(slot.vehicle_info.plate));
+            }
+            
+            return div;
+        }
+
+        // Filter Slots
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                const filter = this.getAttribute('data-filter');
+                document.querySelectorAll('.parking-slot').forEach(slot => {
+                    if (filter === 'all') {
+                        slot.style.display = 'block';
+                    } else {
+                        const status = slot.getAttribute('data-status');
+                        slot.style.display = status === filter ? 'block' : 'none';
+                    }
+                });
+            });
+        });
+
+        // Add Vehicle Form
+        document.getElementById('addVehicleForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const plate = document.getElementById('vehiclePlate').value.trim().toUpperCase();
+            const owner = document.getElementById('ownerName').value.trim();
+            const phone = document.getElementById('ownerPhone').value.trim();
+            
+            try {
+                const response = await fetch(`${API_URL}/park-vehicle`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ plate, owner, phone })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert(`Vehicle parked successfully in slot ${result.data.slot_id}`, 'success');
+                    this.reset();
+                    loadDashboard();
+                } else {
+                    showAlert(result.error || 'Failed to park vehicle', 'error');
+                }
+            } catch (error) {
+                console.error('Error parking vehicle:', error);
+                showAlert('Failed to park vehicle', 'error');
+            }
+        });
+
+        // Load Vehicles
+        async function loadVehicles() {
+            const list = document.getElementById('vehicleList');
+            const loading = document.getElementById('vehiclesLoading');
+            
+            loading.classList.add('show');
+            list.innerHTML = '';
+            
+            try {
+                const response = await fetch(`${API_URL}/vehicles`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    if (result.data.length === 0) {
+                        list.innerHTML = '<div style="text-align: center; padding: 40px; color: #95a5a6;">No vehicles currently parked</div>';
+                    } else {
+                        result.data.forEach(vehicle => {
+                            const item = createVehicleItem(vehicle);
+                            list.appendChild(item);
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading vehicles:', error);
+                showAlert('Failed to load vehicles', 'error');
+            } finally {
+                loading.classList.remove('show');
+            }
+        }
+
+        // Create Vehicle Item
+        function createVehicleItem(vehicle) {
+            const div = document.createElement('div');
+            div.className = 'vehicle-item';
+            
+            div.innerHTML = `
+                <div class="vehicle-details">
+                    <h4>${vehicle.registration}</h4>
+                    <p>Owner: ${vehicle.owner}</p>
+                    <p>Phone: ${vehicle.phone}</p>
+                    <p>Slot: ${vehicle.slot_id} | Duration: ${vehicle.duration}</p>
+                </div>
+                <div class="vehicle-actions">
+                    <button class="btn btn-primary action-btn" onclick="showVehicleDetails('${vehicle.registration}')">Details</button>
+                    <button class="btn btn-danger action-btn" onclick="removeVehicle('${vehicle.registration}')">Remove</button>
+                </div>
+            `;
+            
+            return div;
+        }
+
+        // Show Vehicle Details
+        async function showVehicleDetails(plate) {
+            try {
+                const response = await fetch(`${API_URL}/search-vehicle?plate=${plate}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    const vehicle = result.data;
+                    const content = document.getElementById('vehicleModalContent');
+                    
+                    content.innerHTML = `
+                        <div class="form-group">
+                            <strong>Registration:</strong> ${vehicle.registration}
+                        </div>
+                        <div class="form-group">
+                            <strong>Owner:</strong> ${vehicle.owner}
+                        </div>
+                        <div class="form-group">
+                            <strong>Phone:</strong> ${vehicle.phone}
+                        </div>
+                        <div class="form-group">
+                            <strong>Slot:</strong> ${vehicle.slot_id}
+                        </div>
+                        <div class="form-group">
+                            <strong>Check-in:</strong> ${vehicle.check_in}
+                        </div>
+                        <div class="form-group">
+                            <strong>Duration:</strong> ${vehicle.duration}
+                        </div>
+                        <div class="form-group">
+                            <strong>Parking Fee:</strong> ₹${vehicle.fee_info.total_cost} (${vehicle.fee_info.hours} hours @ ₹${vehicle.fee_info.rate_per_hour}/hour)
+                        </div>
+                        <button class="btn btn-danger btn-block" onclick="removeVehicle('${vehicle.registration}')">Remove Vehicle</button>
+                    `;
+                    
+                    document.getElementById('vehicleModal').classList.add('active');
+                }
+            } catch (error) {
+                console.error('Error fetching vehicle details:', error);
+                showAlert('Failed to load vehicle details', 'error');
+            }
+        }
+
+        // Remove Vehicle
+        async function removeVehicle(plate) {
+            if (!confirm(`Are you sure you want to remove vehicle ${plate}?`)) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/remove-vehicle`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ plate })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert(`Vehicle removed. Fee: ₹${result.data.fee_info.total_cost}`, 'success');
+                    closeModal();
+                    loadDashboard();
+                    loadVehicles();
+                    loadParkingSlots();
+                } else {
+                    showAlert(result.error || 'Failed to remove vehicle', 'error');
+                }
+            } catch (error) {
+                console.error('Error removing vehicle:', error);
+                showAlert('Failed to remove vehicle', 'error');
+            }
+        }
+
+        // Search Vehicle
+        async function searchVehicle(query) {
+            try {
+                const response = await fetch(`${API_URL}/search-vehicle?plate=${query}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    showVehicleDetails(query);
+                }
+            } catch (error) {
+                console.log('Vehicle not found or search failed');
+            }
+        }
+
+        // Close Modal
+        function closeModal() {
+            document.getElementById('vehicleModal').classList.remove('active');
+        }
+
+        // Close modal on outside click
+        document.getElementById('vehicleModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // Initialize dashboard on load
+        loadDashboard();
+    </script>
+</body>
+</html>

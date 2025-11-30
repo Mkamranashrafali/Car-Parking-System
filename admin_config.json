@@ -1,0 +1,16 @@
+{
+  "hourly_rate": 50,
+  "daily_rate": 500,
+  "minimum_charge": 50,
+  "car_type_multipliers": {
+    "motorcycle": 0.5,
+    "sedan": 1.0,
+    "suv": 1.5,
+    "truck": 2.0
+  },
+  "admin_credentials": {
+    "username": "admin",
+    "password": "admin123"
+  },
+  "total_slots": 50
+}
